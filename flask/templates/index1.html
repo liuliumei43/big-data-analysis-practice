@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>青岛市臭氧分析</title>
+    <link href="static/css/bootstrap.css" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/index.css">
+    <link rel="stylesheet" href="static/css/styles.css"> <!-- Link to new CSS file -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <!-- 引入 Font Awesome -->
+</head>
+<body>
+
+<!--标题-->
+<div class="header">
+    <div class="bg_header">
+        <div class="header_nav fl t_title">
+            青岛市臭氧浓度可视分析系统
+        </div>
+    </div>
+</div>
+
+<!--main-->
+<div class="data_content">
+    <div class="data_main">
+        <!-- 左侧按钮栏 -->
+        <div class="sidebar" id="sidebar">
+            <a class="home-button" href="home.html">
+                <i class="fas fa-home"></i> HOME
+            </a>
+            <a href="page1.html">臭氧浓度预测结果</a>
+            <a href="page2.html">臭氧平均浓度</a>
+            <a href="page3.html">未来7天趋势</a>
+            <a href="page4.html">历史浓度对比</a>
+            <a href="page5.html">空气质量排名</a>
+            <a href="about.html">关于我们</a>
+            <a href="contact.html">联系我们</a>
+
+            <!-- 社交媒体图标 -->
+            <div class="sidebar-footer">
+                <!-- 微信图标 -->
+                <a href="#" class="social-icon">
+                    <i class="fab fa-weixin"></i> WeChat
+                </a>
+                <!-- QQ图标 -->
+                <a href="#" class="social-icon">
+                    <i class="fab fa-qq"></i> QQ
+                </a>
+            </div>
+        </div>
+
+        <!-- 中间的地图 -->
+        <div class="main_center" id="mainCenter">
+            <div class="date-picker">
+                <label for="date" >选择日期:</label>
+                <input type="date" id="date" class="form-control" style="width: 250px; display: inline-block;">
+            </div>
+            <div class="map-title" >
+                青岛市地图
+            </div>
+            <div id="map"></div>
+        </div>
+
+        <!-- 右侧信息框 -->
+        <div class="main_right fr">
+            <div class="right_1">
+                <!--左上边框-->
+                <div class="t_line_box">
+                    <i class="t_l_line"></i>
+                    <i class="l_t_line"></i>
+                </div>
+                <!--右上边框-->
+                <div class="t_line_box">
+                    <i class="t_r_line"></i>
+                    <i class="r_t_line"></i>
+                </div>
+                <!--左下边框-->
+                <div class="t_line_box">
+                    <i class="l_b_line"></i>
+                    <i class="b_l_line"></i>
+                </div>
+                    <!--右下边框-->
+                    <div class="t_line_box">
+                    <i class="r_b_line"></i>
+                    <i class="b_r_line"></i>
+                </div>
+                <div class="main_title" style="width:180px;">
+                    <img src="static/pictures/t_4.png" alt="">
+                    当前天气情况
+                </div>
+                <!-- 添加间距 -->
+                <div style="margin-top: 40px;">
+                    <!-- 添加天气小部件代码 -->
+                    <div id="ww_a7b8c72c5d325" v='1.3' loc='id' a='{"t":"horizontal","lang":"zh","sl_lpl":1,"ids":["wl11437"],"font":"Arial","sl_ics":"one_a","sl_sot":"celsius","cl_bkg":"image","cl_font":"#FFFFFF","cl_cloud":"#FFFFFF","cl_persp":"#81D4FA","cl_sun":"#FFC107","cl_moon":"#FFC107","cl_thund":"#FF5722"}'>
+                        <a href="https://weatherwidget.org/" id="ww_a7b8c72c5d325_u" target="_blank">weatherwidget.org</a>
+                    </div>
+                    <script async src="https://app3.weatherwidget.org/js/?id=ww_a7b8c72c5d325"></script>
+                </div>
+
+            </div>
+            <div class="right_2">
+                <!--左上边框-->
+                <div class="t_line_box">
+                    <i class="t_l_line"></i>
+                    <i class="l_t_line"></i>
+                </div>
+                <!--右上边框-->
+                <div class="t_line_box">
+                    <i class="t_r_line"></i>
+                    <i class="r_t_line"></i>
+                </div>
+                <!--左下边框-->
+                <div class="t_line_box">
+                    <i class="l_b_line"></i>
+                    <i class="b_l_line"></i>
+                </div>
+                    <!--右下边框-->
+                    <div class="t_line_box">
+                    <i class="r_b_line"></i>
+                    <i class="b_r_line"></i>
+                </div>
+                <div class="main_title" style="width:150px;">
+                    <img src="static/pictures/t_8.jpg" alt="">
+                    臭氧浓度
+                </div>
+            </div>
+        </div>
+
+        <!-- 隐藏/显示侧边栏按钮 -->
+        <button class="toggle-sidebar" id="toggleSidebar">隐藏侧边栏</button>
+    </div>
+</div>
+
+<script src="static/js/jquery-2.2.1.min.js"></script>
+<script src="static/js/bootstrap.min.js"></script>
+<script src="static/js/common.js"></script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="static/js/index.js"></script>
+
+<script>
+    // 获取侧边栏和主内容区域
+    const sidebar = document.getElementById('sidebar');
+    const mainCenter = document.getElementById('mainCenter');
+    const toggleSidebarButton = document.getElementById('toggleSidebar');
+    const dateInput = document.getElementById('date'); // 获取日期选择器
+    const weatherImage = document.getElementById('weatherImage'); // 获取天气图片元素
+
+    // 初始化状态
+    let sidebarVisible = true;
+
+    toggleSidebarButton.onclick = function() {
+        if (sidebarVisible) {
+            sidebar.style.transform = 'translateX(-100%)'; // 隐藏侧边栏
+            mainCenter.style.width = 'calc(55% + 220px)'; // 扩展到右侧
+            mainCenter.style.marginLeft = '0'; // 移动内容区域到最左侧
+            toggleSidebarButton.innerText = '显示侧边栏'; // 更改按钮文字
+        } else {
+            sidebar.style.transform = 'translateX(0)'; // 显示侧边栏
+            mainCenter.style.width = 'calc(70% - 220px)'; // 恢复原始宽度
+            mainCenter.style.marginLeft = '220px'; // 恢复内容区域的左边距
+            toggleSidebarButton.innerText = '隐藏侧边栏'; // 更改按钮文字
+        }
+        sidebarVisible = !sidebarVisible; // 切换状态
+
+        // 调整地图大小
+        setTimeout(() => {
+            map.invalidateSize(); // 确保地图在容器大小变化后重新渲染
+        }, 300); // 设置一个延迟，等待动画完成
+    };
+
+    // 监听日期选择器的变化
+    dateInput.addEventListener('change', function() {
+        const selectedDate = dateInput.value; // 使用 dateInput 变量获取日期
+
+        // 根据选择的日期设置图片 URL（这里可以根据你的需求进行修改）
+        if (selectedDate) {
+            // 示例：根据日期选择显示不同的图片
+            const imageUrl = `static/images/bg3.jpg`; // 根据选择的日期设置图片路径
+            weatherImage.src = imageUrl; // 设置图片源
+            weatherImage.style.display = 'block'; // 显示图片
+        } else {
+            weatherImage.style.display = 'none'; // 隐藏图片
+        }
+    });
+</script>
+
+</body>
+</html>
