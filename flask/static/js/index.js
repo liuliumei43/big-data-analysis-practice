@@ -32,3 +32,4 @@ $(function () {
         map.invalidateSize();
     });
 });
+

@@ -117,13 +117,7 @@
     position: relative;
     box-shadow: 0 0 10px #2C58A6;
 }
-/*.data_content .data_main .main_left div.left_1{*/
-/*    !*background: url("../images/chart_1.png") no-repeat center;*!*/
-/*}*/
 
-/*.data_content .data_main .main_left div.left_2{*/
-/*    !*background: url("../images/chart_2.png") no-repeat center;*!*/
-/*}*/
 .data_content .data_main .main_left div:nth-child(1){
     margin-bottom: 50px;
 }
@@ -167,6 +161,7 @@
     box-shadow: 0 0 6px #2C58A6;
     position: relative;
 }
+/*主界面左上边框*/
 .l_t_line{
     width: 5px;
     height: 24px;
@@ -189,6 +184,7 @@
     box-shadow: 0 0 10px #4788fb;
     position: absolute;
 }
+/*主界面右上边框*/
 .t_r_line{
     height: 5px;
     width: 26px;
@@ -201,6 +197,7 @@
     right: -3px;
     top: -3px;
 }
+/*主界面左下边框*/
 .l_b_line{
     width: 5px;
     height: 24px;
@@ -213,6 +210,7 @@
     left: -3px;
     bottom: -3px;
 }
+/*主界面右下边框*/
 .r_b_line{
     width: 5px;
     height: 24px;
@@ -273,6 +271,38 @@
     position: relative;
     box-shadow: 0 0 10px #2C58A6;
 }
+/* 给 right_3(位于page1，右侧的方框) 设置不同的高度 */
+.data_content .data_main .main_right div.right_3 {
+    width: 100%;
+    height: 600px; /* 自定义 right_3 的高度 */
+    box-sizing: border-box;
+    border: 1px solid #2C58A6;
+    position: relative;
+    box-shadow: 0 0 10px #2C58A6;
+}
+/* 给 middle_1(位于page1，中间上方的方框) 设置不同的高度 */
+.data_content .data_main .main_center div.middle_1 {
+    width: 100%;
+    height: 350px;
+    box-sizing: border-box;
+    border: 1px solid #2C58A6;
+    position: relative;
+    box-shadow: 0 0 10px #2C58A6;
+    margin-bottom: 20px; /* 在 middle_1 和 middle_2 之间增加 20px 间距 */
+    margin-left: 40px; /* 向右移动40px */
+}
+
+/* 给 middle_2(位于page1，中间下方的方框) 设置不同的高度 */
+.data_content .data_main .main_center div.middle_2 {
+    width: 100%;
+    height: 350px;
+    box-sizing: border-box;
+    border: 1px solid #2C58A6;
+    position: relative;
+    box-shadow: 0 0 10px #2C58A6;
+    margin-left: 40px; /* 向右移动40px */
+}
+
 .data_content .data_main .main_right div.right_1 .choice{
     position: absolute;
     top: 25px;
@@ -280,6 +310,16 @@
     z-index: 1000;
 }
 .data_content .data_main .main_right div.right_1 .choice label{
+    color:#fff;
+}
+
+.data_content .data_main .main_right div.right_3 .choice{
+    position: absolute;
+    top: 25px;
+    right: 30px;
+    z-index: 1000;
+}
+.data_content .data_main .main_right div.right_3 .choice label{
     color:#fff;
 }
 
