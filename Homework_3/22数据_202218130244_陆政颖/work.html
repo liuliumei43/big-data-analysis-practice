@@ -161,7 +161,7 @@
           .attr("width", width + margin.left + margin.right + 100)
           .attr("height", height + margin.top + margin.bottom)
           .append("g")
-          .attr("transform", translate(${margin.left},${margin.top}));
+          .attr("transform", `translate(${margin.left},${margin.top})`);
 
         // 面积图
         if (checkboxAreaChart.property("checked")) {
@@ -175,7 +175,7 @@
             .range([height, 0]);
           
           svg.append("g")
-            .attr("transform", translate(0,${height}))
+            .attr("transform", `translate(0,${height})`)
             .call(d3.axisBottom(x).tickSizeOuter(0))
             .selectAll("text")
             .attr("class", "ticktext");
@@ -229,7 +229,7 @@
             .range([height, 0]);
 
           svg.append("g")
-            .attr("transform", translate(0,${height}))
+            .attr("transform", `translate(0,${height})`)
             .call(d3.axisBottom(x).tickSizeOuter(0))
             .selectAll("text")
             .attr("class", "ticktext");
