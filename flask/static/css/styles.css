@@ -62,6 +62,7 @@ body {
 .main_center {
     margin-left: 220px; /* 确保地图偏移量与侧边栏宽度一致 */
     padding: 20px;
+    width: calc(70% - 280px); /* 初始状态下地图宽度减去右侧框的宽度 */
     transition: margin-left 0.3s ease;
 }
 
@@ -98,6 +99,7 @@ body {
     margin: 20px 0;
     color: #112d4e;
 }
+
 /* 地图 */
 #map {
     height: 790px;

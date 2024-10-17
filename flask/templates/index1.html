@@ -152,12 +152,12 @@
     toggleSidebarButton.onclick = function() {
         if (sidebarVisible) {
             sidebar.style.transform = 'translateX(-100%)'; // 隐藏侧边栏
-            mainCenter.style.width = 'calc(55% + 220px)'; // 扩展到右侧
+            mainCenter.style.width = 'calc(50% + 230px)'; // 扩展到右侧
             mainCenter.style.marginLeft = '0'; // 移动内容区域到最左侧
             toggleSidebarButton.innerText = '显示侧边栏'; // 更改按钮文字
         } else {
             sidebar.style.transform = 'translateX(0)'; // 显示侧边栏
-            mainCenter.style.width = 'calc(70% - 220px)'; // 恢复原始宽度
+            mainCenter.style.width = 'calc(66.5% - 270px)'; // 恢复原始宽度
             mainCenter.style.marginLeft = '220px'; // 恢复内容区域的左边距
             toggleSidebarButton.innerText = '隐藏侧边栏'; // 更改按钮文字
         }
