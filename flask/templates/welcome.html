@@ -1,104 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to Ozone Analysis System</title>
-    <link rel="stylesheet" href="/static/css/welcome.css">
+    <title>欢迎使用臭氧分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/welcome.css') }}">
     <style>
-        /* 让页面和视频完全铺满 */
-        body, html {
-            height: 100%;
-            margin: 0;
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            overflow: hidden; /* 确保视频和页面不超出边界 */
-        }
-
-        /* 设置视频背景的样式，确保视频覆盖整个页面 */
-        video {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 100%; /* 让视频的宽度覆盖全屏 */
-            height: 100%; /* 让视频的高度覆盖全屏 */
-            object-fit: cover; /* 按比例裁剪并覆盖整个视口 */
-            z-index: -1;
-            transform: translate(-50%, -50%); /* 确保视频中心对齐 */
-        }
-
-        /* 文字内容容器 */
-        .welcome-container {
-            position: relative;
-            text-align: center;
-            color: white;
-            padding: 50px;
-            border-radius: 15px;
-            z-index: 1; /* 确保内容在视频之上 */
-        }
-
-        .welcome-container h1 {
-            font-size: 2.5em;
-            margin-bottom: 20px;
-        }
-
-        .welcome-container p {
-            font-size: 1.2em;
-            margin-bottom: 40px;
-        }
-
-        button {
-            padding: 15px 30px;
-            font-size: 1.2em;
-            background-color: rgba(255, 255, 255, 0.3);
-            color: white;
-            border: 2px solid white;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        button:hover {
-            background-color: white;
-            color: black;
-        }
-
-        /* 为移动设备优化 */
-        @media (max-width: 768px) {
-            .welcome-container {
-                padding: 30px;
-            }
-
-            .welcome-container h1 {
-                font-size: 2em;
-            }
-
-            .welcome-container p {
-                font-size: 1em;
-            }
-
-            button {
-                padding: 10px 20px;
-                font-size: 1em;
-            }
+        /* 使视频覆盖整个背景 */
+        .background-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw; /* 确保视频宽度 */
+            height: 100vh; /* 确保视频高度 */
+            object-fit: cover; /* 使视频覆盖整个区域 */
+            z-index: -1; /* 将视频放在所有内容的后面 */
         }
     </style>
 </head>
 <body>
     <!-- 背景视频 -->
-    <video autoplay muted loop>
-        <source src="/static/images/12391047_2160_3840_60fps.mp4" type="video/mp4">
-        Your browser does not support the video tag.
+    <video class="background-video" autoplay muted loop>
+        <source src="{{ url_for('static', filename='images/阴天.mp4') }}" type="video/mp4">
+        您的浏览器不支持视频标签。
     </video>
 
-    <!-- 页面内容 -->
-    <div class="welcome-container">
-        <h1>Welcome to the Ozone Analysis System</h1>
-        <p>Analyze and predict ozone levels with precision.</p>
-        <a href="/home"><button>Enter the System</button></a>
+    <div class="t_title">
+        臭氧分析系统
+    </div>
+    
+    <div class="main_center">
+        <h1 style="color: #f9f7f7; margin-top: 50px;">欢迎使用臭氧分析系统</h1>
+        <p style="color: #f9f7f7; font-size: 1.2em;">通过本系统，你可以监测和分析臭氧浓度数据。</p>
+        <div style="margin-top: 30px;">
+            <button class="toggle-sidebar" onclick="location.href='/home'">进入系统</button>
+        </div>
     </div>
 </body>
 </html>
