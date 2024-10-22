@@ -1,0 +1,81 @@
+/* 让页面和视频完全铺满 */
+body, html {
+    height: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden; /* 确保视频和页面不超出边界 */
+}
+
+/* 设置视频背景的样式，确保视频覆盖整个页面，并旋转90度 */
+video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100vh; /* 旋转后视频的最小宽度为视口高度 */
+    min-height: 100vw; /* 旋转后视频的最小高度为视口宽度 */
+    width: auto; /* 自动调整宽度 */
+    height: auto; /* 自动调整高度 */
+    z-index: -1;
+    transform: translate(-50%, -50%) rotate(90deg); /* 旋转90度并居中 */
+    object-fit: cover; /* 确保视频内容填充整个区域 */
+}
+
+/* 文字内容容器 */
+.welcome-container {
+    position: relative;
+    text-align: center;
+    color: white;
+    padding: 50px;
+    border-radius: 15px;
+    z-index: 1; /* 确保内容在视频之上 */
+}
+
+.welcome-container h1 {
+    font-size: 2.5em;
+    margin-bottom: 20px;
+}
+
+.welcome-container p {
+    font-size: 1.2em;
+    margin-bottom: 40px;
+}
+
+button {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    background-color: rgba(255, 255, 255, 0.3); /* 透明按钮背景 */
+    color: white;
+    border: 2px solid white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+button:hover {
+    background-color: white;
+    color: black;
+}
+
+/* 为移动设备优化 */
+@media (max-width: 768px) {
+    .welcome-container {
+        padding: 30px;
+    }
+
+    .welcome-container h1 {
+        font-size: 2em;
+    }
+
+    .welcome-container p {
+        font-size: 1em;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 1em;
+    }
+}
