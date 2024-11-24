@@ -22,6 +22,11 @@ def home():
 def ozone_forecast():
     return render_template('page1.html')
 
+# 气象参数页面路由
+@app.route('/qixiang')
+def qixiang_5():
+    return render_template('qixiang.html')
+
 @app.route('/get_ozone_data', methods=['POST'])
 def get_ozone_data():
     data = request.get_json()  # 从前端获取 JSON 数据
