@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>青岛市臭氧分析</title>
+    <link href="static/css/bootstrap.css" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/index.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.3.3/dist/echarts.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 90%;
+        }
+
+        .top {
+            height: auto;
+            width: 100%;
+            background: linear-gradient(135deg, #3f72af, #112d4e);
+            position: fixed;
+            top: 0;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .top ul {
+            display: flex;
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .top li {
+            position: relative;
+            margin: 0 20px;
+        }
+
+        .top li a {
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 3px;
+            overflow: hidden;
+            text-decoration: none;
+            font-size: 30px;
+        }
+
+        .top li a:hover {
+            background-color: #111;
+        }
+
+        .top ul li ul {
+            margin-left: -0.2px;
+            background: rgb(189, 181, 181);
+            position: relative;
+            display: none;
+        }
+
+        .top ul li ul li {
+            float: none;
+        }
+
+        .top ul li:hover ul {
+            display: block;
+        }
+
+        .data_content {
+            margin-top: 85px; /* 确保主内容不被导航栏遮挡 */
+            display: flex;
+            flex-direction: row;
+            height: calc(100vh - 85px); /* 主内容占满剩余高度 */
+        }
+        #chart {
+            width: 130%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+<!-- 顶栏 -->
+<div class="top">
+   <div style="text-align: center;">
+      <ul>
+         <li><a href="/page1">时间</a></li>
+         <li><a href="/qixiang">气象条件</a></li>
+      </ul>
+   </div>
+</div>
+
+<!-- 主内容 -->
+<div class="data_content">
+    <!-- 左侧按钮栏 -->
+    <div class="sidebar" id="sidebar">
+        <a class="home-button" href="/home">
+            <i class="fas fa-home"></i> HOME
+        </a>
+        <a href="/page1">臭氧浓度相关性分析</a>
+        <a href="page2.html">未来7天趋势</a>
+        <a href="/FX">风向雷达</a>
+        <div class="sidebar-footer">
+            <a href="#" class="social-icon">
+                <i class="fab fa-weixin"></i> WeChat
+            </a>
+            <a href="#" class="social-icon">
+                <i class="fab fa-qq"></i> QQ
+            </a>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="main_center">
+        <!-- 图表容器 -->
+        <div id="chart"></div>
+    </div>
+</div>
+
+<script>
+    // 初始化 ECharts 图表
+    var chartDom = document.getElementById('chart');
+    var myChart = echarts.init(chartDom);
+
+    // 使用 AJAX 获取 CSV 数据
+    $.ajax({
+        url: '/get_correlation_data', // 后端接口地址
+        method: 'GET',
+        success: function(data) {
+            // 从返回的数据中提取街道名称及各个特征的相关性
+            var streets = Object.keys(data); // 获取街道名称
+            var avgTemp = [];
+            var maxTemp = [];
+            var humidity = [];
+            var windSpeed = [];
+            var pressure = [];
+
+            // 填充数据
+            streets.forEach(function(street) {
+                avgTemp.push(data[street]['平均气温']);
+                maxTemp.push(data[street]['最高气温']);
+                humidity.push(data[street]['湿度']);
+                windSpeed.push(data[street]['风速']);
+                pressure.push(data[street]['压力']);
+            });
+
+            // 设置图表选项
+            var option = {
+                title: {
+                    text: '各街道与气象因素的相关性',
+                    left: 'center',
+                    textStyle: {
+                            color: '#ffffff' // 设置为红色，可以替换为任意颜色
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['平均气温', '最高气温', '湿度', '风速', '压力'],
+                    top: '10%',
+                    textStyle: {
+                        color: '#ffffff' // 设置图例文字颜色为白色
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: streets,
+                    axisLabel: {
+                        color: '#ffffff' // 设置刻度标签颜色为白色
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '相关性',
+                    nameTextStyle: {
+                        color: '#ffffff' // 设置标题颜色为白色
+                    },
+                    axisLabel: {
+                        color: '#ffffff' // 设置刻度标签颜色为白色
+                    },
+                },
+                series: [
+                    {
+                        name: '平均气温',
+                        textStyle: {
+                            color: '#ffffff' // 设置图例文字颜色为白色
+                        },
+                        type: 'bar',
+                        data: avgTemp,
+                        itemStyle: { color: '#5470C6' }
+                    },
+                    {
+                        name: '最高气温',
+                        textStyle: {
+                            color: '#ffffff' // 设置图例文字颜色为白色
+                        },
+                        type: 'bar',
+                        data: maxTemp,
+                        itemStyle: { color: '#91CC75' }
+                    },
+                    {
+                        name: '湿度',
+                        textStyle: {
+                            color: '#ffffff' // 设置图例文字颜色为白色
+                        },
+                        type: 'bar',
+                        data: humidity,
+                        itemStyle: { color: '#FAC858' }
+                    },
+                    {
+                        name: '风速',
+                        textStyle: {
+                            color: '#ffffff' // 设置图例文字颜色为白色
+                        },
+                        type: 'bar',
+                        data: windSpeed,
+                        itemStyle: { color: '#EE6666' }
+                    },
+                    {
+                        name: '压力',
+                        textStyle: {
+                            color: '#ffffff' // 设置图例文字颜色为白色
+                        },
+                        type: 'bar',
+                        data: pressure,
+                        itemStyle: { color: '#73C0DE' }
+                    }
+                ]
+            };
+
+            // 渲染图表
+            myChart.setOption(option);
+        },
+        error: function() {
+            console.error('数据加载失败！');
+        }
+    });
+</script>
+
+</body>
+</html>
