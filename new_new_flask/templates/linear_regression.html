@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>青岛市臭氧分析</title>
+    <link rel="stylesheet" href="static/css/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.3.3/dist/echarts.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 90%;
+        }
+
+        .data_content {
+            margin-top: 85px;
+            display: flex;
+            flex-direction: row;
+            height: calc(100vh - 85px);
+        }
+
+        .main_center {
+            margin-top: -50px;
+            position: relative;
+            display: flex;
+            justify-content: center; /* Center the chart container */
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 90%;
+        }
+
+        #charts-container {
+            display: flex;
+            justify-content: center;  /* Keep the chart centered horizontally */
+            align-items: center;      /* Center the chart vertically */
+            height: 500px;            /* Set a fixed height */
+            width: 100%;
+             transform: translateX(30%); /* 使用平移方式偏移，避免压缩图表 *//* Full width */
+        }
+
+        .radar-chart {
+            width: 100%; /* Full width of the container */
+            height: 0;
+            padding-top: 56.25%; /* This maintains a 16:9 aspect ratio (height / width * 100%) */
+        }
+
+        .page-title {
+            position: absolute;
+            top: -26px;
+            left: 72%;
+            transform: translateX(-32%);
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .top-left-arrow {
+            position: absolute;
+            top: -26px;
+            left: 45px;
+            width: 50px;
+            height: 50px;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .top-left-arrow:hover {
+            background-color: #1e90ff;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+<div class="data_content">
+    <div class="sidebar" id="sidebar">
+        <a class="home-button" href="/home"><i class="fas fa-home"></i> HOME</a>
+        <a href="/page1">臭氧浓度分析</a>
+        <a href="page2.html">未来7天趋势</a>
+        <a href="/FX">风向雷达</a>
+        <a href="/linear_Regression">多元回归相关性分析</a>
+        <div class="sidebar-footer">
+            <a href="#" class="social-icon"><i class="fab fa-weixin"></i> WeChat</a>
+            <a href="#" class="social-icon"><i class="fab fa-qq"></i> QQ</a>
+        </div>
+    </div>
+
+    <div class="main_center">
+        <div class="page-title">多元回归相关系数</div>
+        <div class="top-left-arrow" onclick="navigateBack()">
+            <i class="fas fa-arrow-left"></i>
+        </div>
+        <div id="charts-container"></div>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        // Load regression coefficient data
+        fetch('static/geojson/regression_coefficients.json')
+            .then(response => response.json())
+            .then(data => {
+                const coefficients = data.coefficients;
+                const features = data.features;
+
+                console.log('Features:', features);
+                console.log('Coefficients:', coefficients);
+
+                const chart = echarts.init(document.getElementById('charts-container'));
+
+                // Configure the ECharts chart
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'shadow'
+                        },
+                    },
+                    grid: {
+                        left: '10%',  // Shift the chart to the right by increasing the left margin
+                        right: '10%',
+                        bottom: '10%',
+                        top: '20%'
+                    },
+                    xAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: '{value}',
+                            textStyle: {
+                                color: '#FFFFFF',
+                                fontSize: 16  // Adjust the font size for the x-axis labels
+                            }
+                        },
+                        splitLine: { show: false },
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: features,
+                        axisLabel: {
+                            interval: 0,
+                            textStyle: {
+                                color: '#FFFFFF',
+                                fontSize: 16  // Adjust the font size for the y-axis labels
+                            }
+                        }
+                    },
+                    series: [{
+                        name: '回归系数',
+                        type: 'bar',
+                        data: coefficients,
+                        itemStyle: {
+                            color: '#1e90ff'
+                        }
+                    }]
+                };
+
+                chart.setOption(option);
+                console.log('Chart option set');
+            })
+            .catch(error => {
+                console.error('Error fetching regression coefficients:', error);
+            });
+    };
+
+    function navigateBack() {
+        window.history.back();
+    }
+</script>
+
+</body>
+</html>
