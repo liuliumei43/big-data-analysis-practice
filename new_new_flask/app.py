@@ -37,6 +37,10 @@ def FX():
 def FX2():
     return render_template('FX2.html')
 
+@app.route('/linear_regression')
+def linear_regression():
+    return render_template('linear_regression.html')
+
 # 预测
 @app.route('/predit')
 def predition():

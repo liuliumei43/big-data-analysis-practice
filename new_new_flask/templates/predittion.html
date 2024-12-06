@@ -49,6 +49,20 @@
             box-shadow: 0 3px #666;
             transform: translateY(4px);
         }
+
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 850px; /* 容器高度 */
+            width: 150%;
+            {#transform: translateX(35px); /* 向右偏移 50px */#}
+        }
+
+        #chart {
+            width: 80%; /* 宽度 80% */
+            height: 900px; /* 固定高度 */
+        }
     </style>
 </head>
 
@@ -77,9 +91,100 @@
             <button class="niceButton">按钮4</button>
             <button class="niceButton">按钮5</button>
         </div>
+
+        <!-- 折线图 -->
+
+        <div class="chart-container">
+            <div id="chart"></div>
+        </div>
     </div>
 </div>
 
+<script>
+    // 使用 Fetch API 读取 JSON 文件
+    fetch('static/geojson/data.json')
+        .then(response => response.json())
+        .then(data => {
+            // 解析 JSON 数据
+            const time = data.time;
+            const prediction = data.prediction;
+            const actual = data.actual;
+
+            // 初始化 ECharts 实例
+            const chart = echarts.init(document.getElementById('chart'));
+
+            // 设置折线图的配置项
+           const option = {
+                    title: {
+                        text: 'Prediction vs Actual',
+                        left: 'center',    // Horizontally center the title
+                        top: '5%',        // Keep the title close to the top
+                        padding: [20, 0, 0, 0] , // Adjust padding (increase top padding to move the title further down)
+                         textStyle: {
+                            color: '#FFFFFF'  // Set title text color to white
+                             }
+                    },
+                    tooltip: {
+                        trigger: 'axis'
+                        {#textStyle: {#}
+                        {#color: '#FFFFFF'  // Set tooltip text color to white#}
+                        {#   }#}
+                    },
+                    legend: {
+                        data: ['Prediction', 'Actual'],
+                        top: '12%',  // Position the legend below the title to avoid overlap
+                        left: 'center' , // Center the legend horizontally
+                        textStyle: {
+                         color: '#FFFFFF'  // Set legend text color to white
+                             }
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: time, axisLabel: {
+                         color: '#FFFFFF'  // Set x-axis label color to white
+                      }
+
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: '{value}',
+                             color: '#FFFFFF'  // Set y-axis label color to white
+                        },
+                        splitLine: {
+                            show: true
+                        }
+                    },
+                    grid: {
+                        top: '20%',    // Adjust top space
+                        bottom: '10%',
+                        left: '10%',
+                        right: '10%',
+                        height: '70%'
+                    },
+                    series: [
+                        {
+                            name: 'Prediction',
+                            type: 'line',
+                            data: prediction,
+                            color: 'blue'
+                        },
+                        {
+                            name: 'Actual',
+                            type: 'line',
+                            data: actual,
+                            color: 'red'
+                        }
+                    ]
+                };
+
+
+
+            // 使用刚指定的配置项和数据显示图表
+            chart.setOption(option);
+        })
+        .catch(error => console.error('Error loading the JSON data:', error));
+</script>
 
 </body>
 </html>
