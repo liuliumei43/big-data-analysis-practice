@@ -1,5 +1,5 @@
 import pandas as pd
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
 
 app = Flask(__name__)
 
@@ -45,6 +45,11 @@ def linear_regression():
 @app.route('/predit')
 def predition():
     return render_template('predittion.html')
+
+# 风场
+@app.route('/FC')
+def feng_chang():
+    return send_from_directory('static/wind-js-leaflet/demo', 'FengChang.html')
 
 @app.route('/get_ozone_data', methods=['POST'])
 def get_ozone_data():
