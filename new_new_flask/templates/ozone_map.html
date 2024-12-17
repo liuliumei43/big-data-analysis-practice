@@ -7,6 +7,7 @@
     <link href="static/css/bootstrap.css" rel="stylesheet">
     <link rel="stylesheet" href="static/css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="static/css/newsiderbar.css">
     <style>
         body {
             margin: 0;
@@ -70,26 +71,23 @@
         lat: 36.0671,
         lon: 120.3826,
         zoom: 10,
-        timestamp: Date.now(),
-        hourFormat: '24h',
+        layers: 'pressure',
+        overlay: 'pressure',
+        isolines: 'pressure',
+        isoline: true
     };
 
     windyInit(options, windyAPI => {
-        const { picker, utils, broadcast } = windyAPI;
-
-        // 设置显示臭氧层数据
-        picker.on('pickerOpened', ({ lat, lon, values }) => {
-            // 设置显示臭氧数据层
-            broadcast.fire('rqstOpen', {
-                overlay: 'ozone',
-                location: { lat, lon }
-            });
-        });
-
-        // 设置默认显示臭氧层
-        broadcast.fire('rqstOpen', {
-            overlay: 'ozone'
-        });
+        const { map } = windyAPI;
+        
+        map.removeLayer('wind');
+        map.removeLayer('temp');
+        map.removeLayer('rain');
+        map.removeLayer('clouds');
+        
+        windyAPI.store.set('overlay', 'pressure');
+        windyAPI.store.set('isolines', 'pressure');
+        windyAPI.store.set('isoline', true);
     });
 </script>
 

@@ -1,0 +1,89 @@
+body {
+    background-image: url('static/images/bg.jpg'); /* 引入背景图像 */
+    background-size: cover; /* 使图像覆盖整个背景 */
+    background-position: center; /* 使图像居中 */
+    background-repeat: no-repeat; /* 防止图像重复 */
+    font-family: 'Arial', sans-serif;
+}
+/* 标题 */
+.t_title {
+    width: 100%;
+    height: 80px;
+    text-align: center;
+    font-size: 2.5em;
+    line-height: 60px;
+    color: #f9f7f7;
+    background-color: #112d4e;
+    padding: 20px 0;
+    margin-bottom: 0; /* 移除标题的底部外边距 *!*/
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 220px;
+    height: 100%;
+    padding: 50px 20px;
+    background: linear-gradient(135deg, #3f72af, #112d4e);
+    color: #f9f7f7;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+    overflow-y: auto;
+    border-radius: 0 10px 10px 0;
+    transition: transform 0.3s ease;
+}
+
+.sidebar .home-button {
+    font-size: 22px;
+    font-weight: bold;
+    color: #f9f7f7;
+}
+
+.sidebar a:not(.home-button) {
+    font-size: 16px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 10px 0;
+    color: #f9f7f7;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.sidebar a:hover {
+    background-color: #112d4e;
+    transform: scale(1.05);
+}
+
+.main_center {
+    margin-left: 220px; /* 确保地图偏移量与侧边栏宽度一致 */
+    padding: 20px;
+    width: calc(70% - 280px); /* 初始状态下地图宽度减去右侧框的宽度 */
+    transition: margin-left 0.3s ease;
+}
+
+.social-icon i {
+    font-size: 20px; /* 缩小图标尺寸 */
+    margin-right: 8px;
+}
+
+.toggle-sidebar {
+    position: fixed;
+    top: 20px;
+    left: 240px;
+    background-color: #112d4e;
+    color: #f9f7f7;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.toggle-sidebar:hover {
+    background-color: #3f72af;
+}
