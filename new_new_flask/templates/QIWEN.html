@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>青岛市臭氧分析</title>
+    <link href="static/css/bootstrap.css" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/index.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/papaparse/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.3.3/dist/echarts.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; /* 移除默认外边距 */
+            padding: 0; /* 移除默认内边距 */
+            width: 100%; /* 设置宽度为视口宽度 */
+            height: 100%; /* 设置高度为视口高度 */
+            overflow: hidden; /* 防止出现滚动条 */
+        }
+        .top-bar {
+            width: 100%;
+            height: 50px;
+            margin: 0;
+            display: flex;
+        }
+        .box-top {
+            width: 100%;
+            min-width: 1350px;
+            background: linear-gradient(135deg, rgba(63, 114, 175, 0.5), rgba(17, 45, 78, 0.5));
+            padding: 20px;
+
+        }
+        .top-ui {
+            width: 100%;
+            min-width: 800px;
+            height: 50px;
+            list-style: none;
+            margin-top: -1px; /* 向上移动*/
+            margin-left: 130px; /* 设置外边距，让整个列表右移 */
+        }
+        .top-ui li{
+            width:10%;
+            min-width: 50px;
+            margin:-5px 50px 0 50px;
+            float: left;
+            text-align: center;
+            display: block;
+        }
+        .top-ui a{
+            color: white;
+            text-decoration: none;//下划线;
+        }
+        .top-ui a:hover{
+            color: white;
+        }
+
+        .data_content {
+            margin-top: 85px; /* 确保主内容不被导航栏遮挡 */
+            display: flex;
+            flex-direction: row;
+            height: calc(100vh - 85px); /* 主内容占满剩余高度 */
+        }
+        .main_center {
+            /* 将 margin-top 设置为负值使其上移 */
+            margin-top: -80px;  /* 将主内容区域上移20px，调整该值以控制上移距离 */
+        }
+        #heatmap {
+            width: 1500px;
+            height: 860px;
+            margin-top: -5px;  /* 调整margin-top，避免影响 */
+        }
+        #selector {
+            text-align: center;
+            margin-left: 0; /* 不再使用过大的 margin-left，改为相对位置 */
+            margin-top: 0;  /* 调整margin-top，避免影响 */
+            position: relative; /* 使用相对定位 */
+        }
+
+        #selector label {
+            color: white; /* 设置标签文本为白色 */
+        }
+
+    </style>
+</head>
+
+<body>
+<!-- 顶栏 -->
+<div class="top-bar">
+    <div class="box-top">
+        <ul class="top-ui">
+            <li>
+                <a href="/page1">时间</a>
+            </li>
+            <li>
+                <a href="/QIWEN">温度</a>
+            </li>
+            <li>
+                <a href="/SHIDU">湿度</a>
+            </li>
+            <li>
+                <a href="/YALI">气压</a>
+            </li>
+            <li>
+                <a href="/qixiang">整体分析</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- 主内容 -->
+<div class="data_content">
+    <!-- 左侧按钮栏 -->
+    <div class="sidebar" id="sidebar">
+        <a class="home-button" href="/home">
+            <i class="fas fa-home"></i> HOME
+        </a>
+        <a href="/page1">臭氧浓度相关性分析</a>
+        <a href="/predic">未来7天预测</a>
+        <a href="/FX">风向分析</a>
+        <a href="/FC">风场</a>
+        <a href="/ozone_map">臭氧地图</a>
+        <a href="/tempreture">温度地图</a>
+        <a href="/Warning">预警提示</a>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="main_center">
+        <!-- 图表容器 -->
+        <div id="selector">
+            <label for="streetSelect">选择街道：</label>
+            <select id="streetSelect"></select>
+        </div>
+        <div id="heatmap"></div>
+    </div>
+</div>
+
+<script>
+    // 初始化 ECharts 实例
+    var heatmapChart = echarts.init(document.getElementById('heatmap'));
+
+    // 读取 CSV 文件
+    Papa.parse('static/csv/QIWEN_data.csv', {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+            var data = results.data;
+
+            // 获取所有街道名
+            var streets = Array.from(new Set(data.map(row => row.C0007_PNAME)));
+            // 检查是否成功提取街道
+            console.log("街道列表:", streets);
+            // 填充街道选择器
+            var streetSelect = document.getElementById('streetSelect');
+            streets.forEach(street => {
+                var option = document.createElement('option');
+                option.value = street;
+                option.textContent = street;
+                streetSelect.appendChild(option);
+            });
+
+            // 渲染初始热力图
+            renderHeatmap(data, streets[0]);
+
+            // 切换街道时重新渲染热力图
+            streetSelect.addEventListener('change', function() {
+                console.log("当前选择的街道:", this.value);
+                renderHeatmap(data, this.value);
+            });
+        }
+    });
+
+    // 渲染热力图函数
+    function renderHeatmap(data, street) {
+        // 过滤当前街道的数据
+        var filteredData = data.filter(row => row.C0007_PNAME === street);
+
+        // 获取温度与臭氧浓度数据
+        var tempOzonePairs = filteredData.map(row => [
+            parseFloat(row.QIWENVAL),  // 温度
+            parseFloat(row.O3VAL)     // 臭氧浓度
+        ]);
+
+        // 分箱范围
+        var xBins = [];
+        var yBins = [];
+        for (var i = -10; i <= 40; i += 5) xBins.push(i); // 温度范围分箱
+        for (var j = 0; j <= 550; j += 50) yBins.push(j); // 臭氧浓度范围分箱
+
+        // 计算热力图数据
+        var heatmapData = [];
+        xBins.forEach((x, i) => {
+            yBins.forEach((y, j) => {
+                var count = tempOzonePairs.filter(p =>
+                    p[0] >= x && p[0] < x + 5 && p[1] >= y && p[1] < y + 50
+                ).length;
+                if (count > 0) {
+                    heatmapData.push([x, y, count]); // x为温度, y为臭氧浓度, count为点的数量
+                }
+            });
+        });
+        // 在控制台输出 heatmapData 的数据
+        console.log("Heatmap Data:", heatmapData);
+
+        // 配置项
+        var heatmapOption = {
+            tooltip: {
+                position: 'top',
+                formatter: function(params) {
+                    return `温度: ${params.value[0]}°C<br>臭氧浓度: ${params.value[1]} µg/m³<br>点数: ${params.value[2]}`;
+                }
+            },
+            xAxis: {
+                name: '温度 (°C)',
+                type: 'value',
+                min: -10,
+                max: 40,
+                interval: 5,
+                nameTextStyle: {
+                    color: '#ffffff' // 设置轴名称字体颜色为白色
+                },
+                axisLabel: {
+                    color: '#ffffff' // 设置轴标签字体颜色为白色
+                }
+            },
+            yAxis: {
+                name: '臭氧浓度 (µg/m³)',
+                type: 'value',
+                min: 0,
+                max: 550,
+                interval: 50,
+                nameTextStyle: {
+                    color: '#ffffff' // 设置轴名称字体颜色为白色
+                },
+                axisLabel: {
+                    color: '#ffffff' // 设置轴标签字体颜色为白色
+                }
+            },
+            visualMap: {
+                min: 0,
+                max: Math.max(...heatmapData.map(d => d[2])),
+                calculable: true,
+                orient: 'vertical',
+                left: 'right',
+                top: 'center',
+                textStyle: {
+                    color: '#ffffff' // 刻度文字颜色为白色
+                },
+                inRange: {
+                    color: ['#00ff00', '#ffff00', '#ff0000']
+                }
+            },
+            series: [{
+                type: 'scatter',
+                data: heatmapData,
+                symbol: 'circle', // 设置每个点为圆形
+                symbolSize: 20, // 设置统一的圆点大小
+                emphasis: {
+                    itemStyle: {
+                        borderColor: '#ff0000', // 设置选中点的边框颜色为白色
+                        borderWidth: 3,          // 设置边框宽度
+                    }
+                }
+            }]
+        };
+
+        // 渲染图表
+        heatmapChart.setOption(heatmapOption);
+    }
+</script>
+
+</body>
+</html>
