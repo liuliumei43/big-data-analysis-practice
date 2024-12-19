@@ -1,0 +1,27 @@
+body {
+    margin: 0px;
+}
+
+#heading {
+    text-align: center;
+    padding: 20px;
+    background: #333;
+    color: #CCC;
+}
+
+a {
+    color: #3388ff;
+}
+
+#map {
+    position: absolute;
+    height: 101%;
+    width: 86.9%;
+    background-color: #333;
+    left: 210px; /* 右移距离 */
+    top: -10px; /* 上移 */
+}
+
+.leaflet-canvas-layer {
+    opacity: 0.55;
+}

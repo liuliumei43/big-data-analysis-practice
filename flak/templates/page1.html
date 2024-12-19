@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>青岛市臭氧分析系统</title>
+    <link rel="stylesheet" href="static/css/index.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/papaparse/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.3.3/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="static/css/newsiderbar.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        .top-bar {
+            width: 100%;
+            height: 50px;
+            margin: 0;
+            display: flex;
+        }
+        .box-top {
+            width: 100%;
+            min-width: 1350px;
+            background: linear-gradient(135deg, rgba(63, 114, 175, 0.5), rgba(17, 45, 78, 0.5));
+            padding: 20px;
+        }
+        .top-ui {
+            width: 100%;
+            min-width: 800px;
+            height: 50px;
+            list-style: none;
+            margin-top: -1px;
+            margin-left: 130px;
+        }
+        .top-ui li{
+            width:10%;
+            min-width: 50px;
+            margin:-5px 50px 0 50px;
+            float: left;
+            text-align: center;
+            display: block;
+        }
+        .top-ui a{
+            color: white;
+            text-decoration: none;
+        }
+        .top-ui a:hover{
+            color: white;
+        }
+        #chart {
+            width: 1600px;
+            height: 800px;
+            margin: 0 auto;
+            margin-top: 50px; /* 将图表整体下移*/
+            margin-left: 250px; /* 将图表整体右移*/
+        }
+        #selector {
+            text-align: center;
+            margin: 20px;
+        }
+        .chart-buttons {
+        position: absolute;
+        top: 50%; /* 按钮垂直居中 */
+        right: 50px; /* 距离图表右侧一定距离 */
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 10px; /* 按钮间的间距 */
+        }
+
+        .chart-buttons button {
+            padding: 10px 20px;
+            background-color: #008CBA;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .chart-buttons button:hover {
+            background-color: #005F7A;
+        }
+    </style>
+</head>
+
+<body>
+<!-- 顶栏 -->
+<div class="top-bar">
+    <div class="box-top">
+        <ul class="top-ui">
+            <li>
+                <a href="/page1">时间</a>
+            </li>
+            <li>
+                <a href="/QIWEN">温度</a>
+            </li>
+            <li>
+                <a href="/SHIDU">湿度</a>
+            </li>
+            <li>
+                <a href="/YALI">气压</a>
+            </li>
+            <li>
+                <a href="/qixiang">整体分析</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- 主内容 -->
+<div class="data_content">
+    <div class="data_main">
+        <!-- 左侧按钮栏 -->
+        <div class="sidebar" id="sidebar">
+            <a class="home-button" href="/home">
+                <i class="fas fa-home"></i> HOME
+            </a>
+            <a href="/page1">臭氧浓度相关性分析</a>
+            <a href="/predic">未来7天预测</a>
+            <a href="/FX">风向分析</a>
+            <a href="/FC">风场</a>
+            <a href="/ozone_map">气压地图</a>
+            <a href="/tempreture_map">温度地图</a>
+            <a href="/Warning">预警提示</a>
+        </div>
+        <div id="chart"></div>
+        <div class="chart-buttons">
+            <button onclick="location.href='/page1'">2021</button>
+            <button onclick="location.href='/SHIJIAN_2022'">2022</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // 初始化 ECharts 图表实例
+    var chart = echarts.init(document.getElementById('chart'));
+
+    // 读取 CSV 文件
+    Papa.parse('static/csv/8hr_avg_2021.csv', {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+            var data = results.data;
+
+            // 提取所有街道名称
+            var streets = Array.from(new Set(data.map(row => row.C0007_PNAME)));
+
+            // 处理街道数据并存储为字典
+            var streetData = {};
+            streets.forEach(street => {
+                var filteredData = data.filter(row => row.C0007_PNAME === street);
+                filteredData.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                streetData[street] = {
+                    dates: filteredData.map(row => row.date),
+                    values: filteredData.map(row => parseFloat(row['8hr_avg']))
+                };
+            });
+
+            // 初始渲染图表
+            renderChart(streetData, streets);
+        }
+    });
+
+    // 对比度明显的颜色列表
+    var colors = [
+        '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF',
+        '#00FFFF', '#800000', '#808000', '#008000', '#800080',
+        '#008080', '#000080', '#FFA500', '#A52A2A', '#8A2BE2'
+    ];
+
+    // 绘制图表函数
+    function renderChart(streetData, streets) {
+        // 默认显示所有街道的数据
+        var series = streets.map((street, index) => ({
+            name: street,
+            type: 'line',
+            data: streetData[street].values,
+            smooth: true,
+            lineStyle: {
+                width: 2,
+                color: colors[index % colors.length] // 设置对比度明显的颜色
+            },
+            areaStyle: {
+                opacity: 0.2
+            },
+            emphasis: {
+                focus: 'series'
+            }
+        }));
+
+        // ECharts 配置
+        var option = {
+            title: {
+                text: '日最大8小时平均臭氧浓度随时间变化',
+                left: 'center',
+                textStyle: {
+                    color: '#ffffff' // 设置标题字体颜色为白色
+                }
+            },
+            tooltip: {
+                trigger: 'axis',
+                formatter: function(params) {
+                    return params.map(p => `${p.seriesName}: ${p.data} µg/m³`).join('<br>');
+                }
+            },
+            legend: {
+                data: streets,
+                top: '10%',
+                left: 'center',
+                selected: streets.reduce((acc, street) => {
+                    acc[street] = true; // 默认选中所有街道
+                    return acc;
+                }, {}),
+                textStyle: {
+                    color: '#ffffff' // 设置图例字体颜色为白色
+                }
+            },
+            xAxis: {
+                type: 'category',
+                name: '日期',
+                nameLocation: 'middle',
+                nameGap: 30,
+                data: streetData[streets[0]].dates, // 所有街道共用相同日期轴
+                nameTextStyle: {
+                    color: '#ffffff' // 设置轴名称字体颜色为白色
+                },
+                axisLabel: {
+                    color: '#ffffff' // 设置轴标签字体颜色为白色
+                }
+            },
+            yAxis: {
+                type: 'value',
+                name: '最大8小时平均浓度 (µg/m³)',
+                min: 0,
+                nameTextStyle: {
+                    color: '#ffffff' // 设置轴名称字体颜色为白色
+                },
+                axisLabel: {
+                    color: '#ffffff' // 设置轴标签字体颜色为白色
+                }
+            },
+            series: series
+        };
+
+        // 渲染图表
+        chart.setOption(option);
+    }
+</script>
+
+</body>
+</html>

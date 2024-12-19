@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>欢迎使用臭氧分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/welcome.css') }}">
+    <link rel="stylesheet" href="static/css/newsiderbar.css">
+    <style>
+        /* 使视频覆盖整个背景 */
+        .background-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw; /* 确保视频宽度 */
+            height: 100vh; /* 确保视频高度 */
+            object-fit: cover; /* 使视频覆盖整个区域 */
+            z-index: -1; /* 将视频放在所有内容的后面 */
+        }
+
+        /* 使页面内容居中并调整字体 */
+        body, html {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0); /* 半透明背景，突出前景内容 */
+            text-align: center;
+        }
+
+        .main_center {
+            color: #f9f7f7;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3em; /* 调整标题字体大小 */
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.5em; /* 调整副标题字体大小 */
+            margin-bottom: 40px;
+        }
+
+        button.toggle-sidebar {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+
+    </style>
+</head>
+<body>
+    <!-- 背景视频 -->
+    <video class="background-video" autoplay muted loop>
+        <source src="{{ url_for('static', filename='images/阴天.mp4') }}" type="video/mp4">
+        您的浏览器不支持视频标签。
+    </video>
+
+    <div class="main_center">
+        <h1>欢迎使用臭氧分析系统</h1>
+        <p>通过本系统，你可以监测和分析臭氧浓度数据。</p>
+        <div style="margin-top: 30px;">
+            <button class="toggle-sidebar" onclick="location.href='/home'">进入系统</button>
+        </div>
+    </div>
+</body>
+</html>

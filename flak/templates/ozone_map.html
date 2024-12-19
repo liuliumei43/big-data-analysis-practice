@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>青岛臭氧分析系统</title>
+    <link href="static/css/bootstrap.css" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="static/css/newsiderbar.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        #windy {
+            width: 87%;
+            height: 100vh;
+            position: relative;
+            margin-left: 247px;  /* 左侧添加与侧边栏相等的宽度 */
+        }
+        .header {
+            height: 60px;
+        }
+        .data_content {
+            position: relative;
+            height: calc(100vh - 60px);
+        }
+    </style>
+</head>
+<body>
+
+
+
+<!--main-->
+<div class="data_content">
+    <!-- 左侧按钮栏 -->
+    <div class="sidebar" id="sidebar">
+        <a class="home-button" href="/">
+            <i class="fas fa-home"></i> HOME
+        </a>
+        <a href="/page1">臭氧浓度相关性分析</a>
+        <a href="/predic">未来7天预测</a>
+        <a href="/FX">风向分析</a>
+        <a href="/FC">风场</a>
+        <a href="/ozone_map">气压地图</a>
+        <a href="/tempreture_map">温度地图</a>
+        <a href="/Warning">预警提示</a>
+    </div>
+
+    <!-- Windy地图容器 -->
+    <div id="windy"></div>
+</div>
+
+<script src="static/js/jquery-2.2.1.min.js"></script>
+<script src="static/js/bootstrap.min.js"></script>
+<script src="static/js/siderbar.js"></script>
+<script src="https://unpkg.com/leaflet@1.4.0/dist/leaflet.js"></script>
+<script src="https://api.windy.com/assets/map-forecast/libBoot.js"></script>
+<script>
+    const options = {
+        key: '2xP5O7jtrQiYCc7urUwq2BVapan4p95q',
+        lat: 36.0671,
+        lon: 120.3826,
+        zoom: 10,
+        layers: 'pressure',
+        overlay: 'pressure',
+        isolines: 'pressure',
+        isoline: true
+    };
+
+    windyInit(options, windyAPI => {
+        const { map } = windyAPI;
+        
+        map.removeLayer('wind');
+        map.removeLayer('temp');
+        map.removeLayer('rain');
+        map.removeLayer('clouds');
+        
+        windyAPI.store.set('overlay', 'pressure');
+        windyAPI.store.set('isolines', 'pressure');
+        windyAPI.store.set('isoline', true);
+    });
+</script>
+
+</body>
+</html>
